@@ -1,0 +1,190 @@
+# =============================================================================
+# Eco-Traffic RL Configuration
+# =============================================================================
+# This file centralizes all hyperparameters and settings.
+# Modify these values to tune the system without changing code.
+
+# -----------------------------------------------------------------------------
+# Project Metadata
+# -----------------------------------------------------------------------------
+project:
+  name: "eco-traffic-rl"
+  version: "1.0.0"
+  author: "Your Name"
+  description: "RL-based traffic signal optimization using PPO"
+
+# -----------------------------------------------------------------------------
+# Weights & Biases Configuration
+# -----------------------------------------------------------------------------
+wandb:
+  project: "eco-traffic-rl"
+  entity: null  # Your W&B username or team name
+  tags:
+    - "ppo"
+    - "traffic"
+    - "sumo"
+  notes: "Training run for traffic signal optimization"
+
+# -----------------------------------------------------------------------------
+# SUMO Environment Configuration
+# -----------------------------------------------------------------------------
+environment:
+  # Path to SUMO configuration files
+  sumo_config_dir: "data/sumo_configs"
+  net_file: "intersection.net.xml"
+  route_file: "trips.rou.xml"
+  
+  # Simulation parameters
+  simulation_step: 5           # Seconds of simulation per agent action
+  max_episode_steps: 1000      # Maximum steps per episode
+  yellow_time: 3               # Yellow light duration (seconds)
+  min_green_time: 10           # Minimum green phase duration
+  
+  # GUI settings (for debugging/visualization)
+  use_gui: false               # Set true for visual debugging
+  
+  # Traffic generation
+  traffic_scale: 1.0           # Multiplier for traffic volume
+  random_seed: null            # Set for reproducibility (null = random)
+
+# -----------------------------------------------------------------------------
+# Observation Space Configuration
+# -----------------------------------------------------------------------------
+observation:
+  # What the agent can "see"
+  features:
+    - queue_length_north       # Number of waiting vehicles (N-S direction)
+    - queue_length_east        # Number of waiting vehicles (E-W direction)
+    - time_since_switch        # Seconds since last phase change
+    - current_phase            # Current traffic light phase (0 or 1)
+  
+  # Normalization parameters
+  max_queue_length: 30         # For observation normalization
+  max_time_since_switch: 120   # Maximum expected time (for normalization)
+
+# -----------------------------------------------------------------------------
+# Action Space Configuration
+# -----------------------------------------------------------------------------
+action:
+  # Discrete action space
+  # 0 = Keep current phase
+  # 1 = Switch to next phase
+  type: "discrete"
+  n_actions: 2
+
+# -----------------------------------------------------------------------------
+# Reward Configuration
+# -----------------------------------------------------------------------------
+reward:
+  # Primary objective: minimize waiting time
+  waiting_time_weight: -1.0    # Penalty per second of total waiting
+  
+  # Queue penalty (prevents deadlocks)
+  queue_penalty:
+    enabled: true
+    threshold: 10              # Queue length threshold
+    weight: -0.5               # Penalty when queue > threshold
+  
+  # Switching penalty (prevents rapid oscillation)
+  switch_penalty:
+    enabled: true
+    weight: -0.02              # Small penalty for each switch
+  
+  # Throughput bonus (reward for vehicles completing trips)
+  throughput_bonus:
+    enabled: false
+    weight: 0.1
+
+# -----------------------------------------------------------------------------
+# PPO Training Configuration
+# -----------------------------------------------------------------------------
+training:
+  algorithm: "PPO"
+  
+  # Core hyperparameters
+  total_timesteps: 500_000     # Total training steps
+  learning_rate: 0.0003        # Adam optimizer learning rate
+  n_steps: 2048                # Steps per update
+  batch_size: 64               # Minibatch size for PPO
+  n_epochs: 10                 # PPO epochs per update
+  
+  # PPO-specific parameters
+  gamma: 0.99                  # Discount factor
+  gae_lambda: 0.95             # GAE lambda for advantage estimation
+  clip_range: 0.2              # PPO clipping parameter
+  clip_range_vf: null          # Value function clipping (null = no clipping)
+  ent_coef: 0.01               # Entropy coefficient (exploration)
+  vf_coef: 0.5                 # Value function coefficient
+  max_grad_norm: 0.5           # Gradient clipping
+  
+  # Network architecture
+  policy_type: "MlpPolicy"
+  net_arch:
+    pi: [64, 64]               # Policy network hidden layers
+    vf: [64, 64]               # Value network hidden layers
+  activation_fn: "tanh"        # Activation function
+  
+  # Training settings
+  seed: 42                     # Random seed for reproducibility
+  device: "auto"               # cuda, cpu, or auto
+  verbose: 1                   # Logging verbosity
+  
+  # Checkpointing
+  save_freq: 10_000            # Save model every N steps
+  checkpoint_dir: "models/checkpoints"
+
+# -----------------------------------------------------------------------------
+# Evaluation Configuration
+# -----------------------------------------------------------------------------
+evaluation:
+  # Evaluation episodes
+  n_episodes: 100              # Number of evaluation episodes
+  deterministic: true          # Use deterministic actions
+  
+  # Baseline comparison
+  baseline:
+    type: "fixed_timer"
+    phase_duration: 30         # Seconds per phase for fixed timer
+  
+  # Metrics to track
+  metrics:
+    - average_waiting_time
+    - max_queue_length
+    - throughput
+    - episode_reward
+  
+  # Output
+  output_dir: "reports"
+  generate_plots: true
+
+# -----------------------------------------------------------------------------
+# Inference/Deployment Configuration
+# -----------------------------------------------------------------------------
+inference:
+  # Model paths
+  model_path: "models/ppo_traffic_v1.zip"
+  onnx_path: "models/traffic_agent.onnx"
+  
+  # ONNX export settings
+  opset_version: 11
+  
+  # API settings
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  
+  # Batching (for high-throughput scenarios)
+  batch_size: 1
+  batch_timeout_ms: 10
+
+# -----------------------------------------------------------------------------
+# Logging Configuration
+# -----------------------------------------------------------------------------
+logging:
+  level: "INFO"
+  tensorboard:
+    enabled: true
+    log_dir: "data/logs/tensorboard"
+  
+  # Metrics logging frequency
+  log_interval: 1              # Log every N episodes

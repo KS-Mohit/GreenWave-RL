@@ -1,4 +1,4 @@
-# 🚦 Eco-Traffic: RL-Based Traffic Signal Optimization
+#  Eco-Traffic: RL-Based Traffic Signal Optimization
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -26,22 +26,22 @@ This project demonstrates end-to-end MLOps capabilities by training a PPO (Proxi
 ├─────────────────────────────────────────────────────────────────┤
 │                                                                 │
 │  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐       │
-│  │    SUMO      │───▶│  Gymnasium   │───▶│  PPO Agent   │      │
+│  │    SUMO      │───│  Gymnasium   │───│  PPO Agent   │      │
 │  │  Simulator   │    │   Wrapper    │    │   (Brain)    │       │
-│  │   (World)    │◀───│ (Translator) │◀───│              │      │
+│  │   (World)    │───│ (Translator) │───│              │      │
 │  └──────────────┘    └──────────────┘    └──────────────┘       │
 │         │                                       │               │
 │         │            ┌──────────────┐          │                │
-│         └───────────▶│   W&B/TB     │◀─────────┘               │
+│         └───────────│   W&B/TB     │─────────┘               │
 │                      │   Logging    │                           │
 │                      └──────────────┘                           │
 │                                                                 │
 │  ┌──────────────────────────────────────────────────────────┐   │
 │  │                   Inference Pipeline                     │   │
 │  │  ┌──────────┐    ┌──────────┐    ┌──────────────────┐    │   │
-│  │  │  FastAPI │───▶│   ONNX   │───▶│  Traffic Action │    │   │
+│  │  │  FastAPI │───│   ONNX   │───│  Traffic Action │    │   │
 │  │  │ Endpoint │    │  Runtime │    │   (0: Keep, 1:   │    │   │
-│  │  │          │◀───│          │◀───│    Switch)      │    │   │
+│  │  │          │───│          │───│    Switch)      │    │   │
 │  │  └──────────┘    └──────────┘    └──────────────────┘    │   │
 │  └──────────────────────────────────────────────────────────┘   │
 │                                                                 │
